@@ -7,6 +7,7 @@ path drifting from add_claim's invariants.
 """
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pytest
@@ -108,6 +109,10 @@ def test_open_db_on_a_read_only_graph_still_reads(tmp_path: Path) -> None:
         os.chmod(db_file, 0o644)
 
 
+@pytest.mark.skipif(
+    hasattr(os, "geteuid") and os.geteuid() == 0,
+    reason="root writes through a 0o444 file mode, so the write never fails",
+)
 def test_read_only_open_failure_does_not_advise_deleting_the_graph(
     tmp_path: Path,
 ) -> None:
